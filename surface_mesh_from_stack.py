@@ -91,7 +91,7 @@ if not blurred.min() < level < blurred.max():
 # verts are (z, y, x) in um because of spacing
 verts, faces, normals, values = marching_cubes(
     blurred,
-    level=200,
+    level=220,
     spacing=(z_step, pixel_size, pixel_size),
     step_size=mesh_step,
 )

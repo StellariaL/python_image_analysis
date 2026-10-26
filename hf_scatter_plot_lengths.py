@@ -17,20 +17,21 @@ from matplotlib.lines import Line2D
 # ─────────────────────────────────────────────
 # CONFIG  ← edit these
 # ─────────────────────────────────────────────
-DATA_CSV = "D:\\Ruoheng_Li\\20260910-dispbead_ant\\lengths-0910+0911.csv"
-OUTPUT_DIR = "D:\\Ruoheng_Li\\20260910-dispbead_ant"
+DATA_CSV = "D:\\Ruoheng_Li\\20261001-cut_all\\cut_roi_measurements_filtered.csv"
+OUTPUT_DIR = "D:\\Ruoheng_Li\\20261001-cut_all"
 
-INDEX_COLUMNS = ["embryo","date"]   # columns that define one series
-X_COLUMN = "l_notochord"
-Y_COLUMN = "l_embryo"
-X_SCALE = 4.037630718   # multiply x values by this before plotting
-Y_SCALE = 4.037630718   # multiply y values by this before plotting
-TREATMENT_COLUMN = "treatment"
+INDEX_COLUMNS = ["date","sample"]   # columns that define one series
+X_COLUMN = "nc_micron"
+Y_COLUMN = "relative_ar"
+X_SCALE = 1   # multiply x values by this before plotting
+Y_SCALE = 1   # multiply y values by this before plotting
+TREATMENT_COLUMN = "fold_status"
+EXCLUDE_COLUMN = "exclude"   # rows with any value here are dropped
 TREATMENT_STYLE = "color"   # "marker": colour per series, marker per treatment
                              # "color":  colour per treatment, same marker throughout
 
-FIT_LINE = True              # overlay a least-squares linear fit
-FIT_BY_TREATMENT = True     # fit each treatment separately instead of pooling all points
+FIT_LINE = False              # overlay a least-squares linear fit
+FIT_BY_TREATMENT = False     # fit each treatment separately instead of pooling all points
 
 TREATMENT_MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
 TREATMENT_COLORS = [
@@ -105,6 +106,12 @@ def add_linear_fit(ax, x: pd.Series, y: pd.Series, color, linestyle, label_prefi
 
 
 df = pd.read_csv(DATA_CSV)
+
+if EXCLUDE_COLUMN in df.columns:
+    flagged = df[EXCLUDE_COLUMN].astype("string").str.strip().fillna("") != ""
+    if flagged.any():
+        print(f"Excluding {int(flagged.sum())} row(s) flagged in '{EXCLUDE_COLUMN}'")
+    df = df[~flagged].copy()
 
 missing = [c for c in INDEX_COLUMNS + [X_COLUMN, Y_COLUMN] if c not in df.columns]
 if missing:

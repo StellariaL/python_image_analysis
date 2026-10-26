@@ -1,6 +1,7 @@
 '''
 Estimate aligned_time from l_notochord using a cached LOWESS fit,
 then compute time remaining until mean fold initiation.
+if scale is provided, l_notochord is multiplied by the scale factor before estimating time
 
 Usage:
 python hf_estimate_time.py data/260821-init_nc.csv
@@ -67,6 +68,8 @@ def load_fit(path: str = FIT_CSV) -> tuple[pd.DataFrame, float, float]:
         for line in handle:
             if not line.startswith("#"):
                 break
+            if "=" not in line:
+                continue
             key, value = line[1:].strip().split("=", 1)
             meta[key.strip()] = value.strip()
 

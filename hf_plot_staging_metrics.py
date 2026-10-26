@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from statsmodels.nonparametric.smoothers_lowess import lowess
 
-DATA_CSV = os.path.join("data", "lengths.csv")
+DATA_CSV = os.path.join("data", "20260808-lengths.csv")
 OUTPUT_PNG = os.path.join("data", "lengths_loess.png")
 OUTPUT_SLOPE_PNG = os.path.join("data", "lengths_residual_slope.png")
 
