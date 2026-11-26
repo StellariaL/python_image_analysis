@@ -41,17 +41,17 @@ from z_surface import sample_at_z, surface_z
 # ─────────────────────────────────────────────
 # CONFIG  ← edit these
 # ─────────────────────────────────────────────
-STACK_PATH = r"D:\Ruoheng_Li\20261016-actin_live\1016-actinlive-e1-v-10x-actin.tif"
+STACK_PATH = r"D:\Ruoheng_Li\20261019-actin_live\1019-actinlive-e1-v-10x-actin-t23-t72.tif"
 OUT_DIR = None  # None: alongside STACK_PATH
 
 T_RANGE = None  # (start, stop) timepoints, stop exclusive; None for all
-QC_TIMEPOINTS = [24]  # timepoints to also save a surface projection for
+QC_TIMEPOINTS = []  # timepoints to also save a surface projection for
 
 # surface detection, as tuned on actin in z_first_layer_projection.py
-R_BLUR = 20
-PEAK_PERCENTAGE = 0.95
-HALF_WINDOW = 0
-SMOOTH_KER = 20
+R_BLUR = 40
+PEAK_PERCENTAGE = 0.75
+HALF_WINDOW = 2
+SMOOTH_KER = 35
 
 # voxel size, recorded in the json and used by everything downstream
 XY_UM_PER_PX = 0.6745408

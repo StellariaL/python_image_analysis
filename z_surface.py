@@ -17,8 +17,9 @@ parameters:
     half_window: half-width of z window for the local max
     smooth_ker: median-filter kernel size applied to the chosen z indices
 
-Used by z_first_layer_projection.py (single stack -> surface projection) and by
-z_surface_timelapse.py (4D stack -> one height map per timepoint).
+Used by z_first_layer_projection.py (single stack -> surface projection),
+z_surface_timelapse.py (4D stack -> one height map per timepoint), and
+z_surface_projection.py (height map -> max projection in a z window).
 '''
 
 import cv2
@@ -116,3 +117,43 @@ def sample_at_z(stack: np.ndarray, z_map: np.ndarray) -> np.ndarray:
     z_idx = np.clip(np.round(z_map).astype(np.int32), 0, z - 1)
     y_mesh, x_mesh = np.meshgrid(np.arange(y), np.arange(x), indexing='ij')
     return stack[z_idx, y_mesh, x_mesh]
+
+
+def max_around_z(
+    stack: np.ndarray,
+    z_map: np.ndarray,
+    layers_top: int,
+    layers_bottom: int,
+) -> np.ndarray:
+    """Max intensity in a z window around z_map at each (y, x).
+
+    The window is the rounded surface slice, plus layers_top slices toward the
+    top of the stack (smaller z) and layers_bottom slices toward the bottom
+    (larger z). Slice 0 is the top. Slices past either end are dropped.
+    """
+    if stack.ndim != 3:
+        raise ValueError(f"stack must be (Z, Y, X), got shape {stack.shape}.")
+    if layers_top < 0 or layers_bottom < 0:
+        raise ValueError(
+            f"Layer counts must be >= 0, got top {layers_top}, "
+            f"bottom {layers_bottom}."
+        )
+    n_z, n_y, n_x = stack.shape
+    if z_map.shape != (n_y, n_x):
+        raise ValueError(
+            f"z_map shape {z_map.shape} does not match the stack xy {(n_y, n_x)}."
+        )
+    if not np.isfinite(z_map).all():
+        raise ValueError("z_map contains non-finite heights.")
+
+    z_idx = np.clip(np.round(z_map).astype(np.int32), 0, n_z - 1)
+    y_idx = np.arange(n_y)[:, None]
+    x_idx = np.arange(n_x)
+    best = None
+    for offset in range(-int(layers_top), int(layers_bottom) + 1):
+        plane = stack[np.clip(z_idx + offset, 0, n_z - 1), y_idx, x_idx]
+        if best is None:
+            best = np.array(plane, copy=True)
+        else:
+            np.maximum(best, plane, out=best)
+    return best

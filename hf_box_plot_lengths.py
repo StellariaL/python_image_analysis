@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
 
-filename="D:\\Ruoheng_Li\\20261010-ROCKibead\\lengths_at_fold.csv"
+filename="D:\\Ruoheng_Li\\20261119-remove_endoderm\\1119-rm_patch-nc_length.csv"
 
 df=pd.read_csv(filename)
 
@@ -12,7 +12,8 @@ sns.set_theme(style='white',font_scale=1.5) # default font scale is 1
 
 # Create boxplot
 plt.figure(figsize=(6, 4))
-ax = sns.boxplot(x='treatment', y='nc_length_at_fold', data=df,
+ax = sns.boxplot(x='time', y='nc_length', data=df,
+                order=['0h', '2h'],
                  linewidth=1.5,
                  boxprops=dict(facecolor='white', edgecolor='black'),
                  whiskerprops=dict(color='black'),
@@ -22,7 +23,7 @@ ax = sns.boxplot(x='treatment', y='nc_length_at_fold', data=df,
                  width=0.4)
 
 # plot individual data points
-sns.stripplot(x='treatment', y='nc_length_at_fold', data=df, color='black', alpha=0.7, jitter=False)
+sns.stripplot(x='time', y='nc_length', data=df, color='black', alpha=0.7, jitter=False)
 
 
 # Improve layout
